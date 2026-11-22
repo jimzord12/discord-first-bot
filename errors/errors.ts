@@ -1,12 +1,12 @@
-import type { AppErrorCodes } from './enums';
+import type { AppErrorCode } from "./enums";
 
 export class AppError extends Error {
-  override name = 'AppError';
+	override name = "AppError";
 
-  constructor(
-    message: string,
-    public code: AppErrorCodes
-  ) {
-    super(message);
-  }
+	constructor(
+		message: string,
+		public code: AppErrorCode,
+	) {
+		super(message);
+	}
 }

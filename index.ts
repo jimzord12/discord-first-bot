@@ -1,55 +1,48 @@
-import { config } from './config.ts';
-import { Client, GatewayIntentBits, Events } from 'discord.js';
-import { logger } from './logger.ts';
-import { commandsRouter } from './commands/router.ts';
-import { handleCommandError } from './errors/handlers.ts';
-
-const { token } = config;
+import { DiscordClientWrapper } from "@client/index.ts";
+import {
+	doThisIfItTakesMoreThanAsync,
+	slowOperation,
+	wait,
+} from "@utils/testing.ts";
+import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
+import { commandsRouter } from "./commands/router.ts";
+import { handleCommandError } from "./errors/handlers.ts";
+import { logger } from "./logger.ts";
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+logger.info("Created Discord client");
 
-logger.info('Starting Discord client');
+const clientManager = new DiscordClientWrapper(client);
+clientManager.getReady();
+clientManager.login();
 
-client.once(Events.ClientReady, readyClient => {
-  logger.info({ userTag: readyClient.user.tag }, 'Discord client ready');
-});
+client.on(Events.InteractionCreate, async (interaction) => {
+	if (!interaction.isChatInputCommand()) return;
 
-client.on(Events.ShardReconnecting, shardId => {
-  logger.info({ shardId }, 'Gateway reconnecting');
-});
+	const { commandName } = interaction;
+	const lookup = commandsRouter(interaction);
+	// await interaction.reply("Artificial Error");
 
-client.on(Events.ShardReady, shardId => {
-  logger.info({ shardId }, 'Gateway session ready');
-});
+	if (lookup.isErr()) {
+		handleCommandError(commandName, lookup.error);
+		await interaction.reply({
+			content: "I could not find the command.",
+			flags: MessageFlags.Ephemeral,
+		});
+		return;
+	}
 
-client.on(Events.ShardResume, shardId => {
-  logger.info({ shardId }, 'Gateway session resumed');
-});
+	const execution = await lookup.value.execute(interaction); // Asume we take user's input, e.g, prompt for AI Agent
 
-client.on(Events.ShardDisconnect, (event, shardId) => {
-  logger.warn({ shardId, closeCode: event.code }, 'Gateway disconnected');
-});
+	const longRequest = wait(5000);
 
-client.on(Events.ShardError, (error, shardId) => {
-  logger.error({ shardId, errorMessage: error.message }, 'Gateway error');
-});
+	if (execution.isErr()) {
+		handleCommandError(commandName, execution.error);
 
-await client.login(token);
-
-client.on(Events.InteractionCreate, async interaction => {
-  if (!interaction.isChatInputCommand()) return;
-
-  const result = commandsRouter(interaction);
-
-  if (result.isErr()) {
-    handleCommandError(interaction.commandName, result.error);
-    return;
-  }
-
-  const result2 = await result.value.execute(interaction);
-
-  if (result2.isErr()) {
-    handleCommandError(interaction.commandName, result2.error);
-    return;
-  }
+		if (!interaction.deferred && !interaction.replied)
+			await interaction.reply({
+				content: "Something went wrong while trying to execute the command.",
+				flags: MessageFlags.Ephemeral,
+			});
+	}
 });

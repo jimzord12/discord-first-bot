@@ -1,5 +1,37 @@
 {
   "js/ts.tsdk.path": "node_modules\\typescript",
   "js/ts.experimental.useTsgo": true,
-  "editor.codeActionsOnSave": { "source.fixAll": "explicit" }
+  "js/ts.suggest.autoImports": true,
+  "js/ts.updateImportsOnFileMove.enabled": "always",
+  "js/ts.updateImportsOnPaste.enabled": true,
+
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit",
+    "source.addMissingImports": "explicit",
+    "source.fixAll": "explicit",
+  },
+
+  "editor.wordWrap": "on",
+
+  "[javascript]": {
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.formatOnSave": true
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.formatOnSave": true
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.formatOnSave": true
+  },
+  "cSpell.words": [
+    "neverthrow",
+    "Repliable"
+  ]
 }
