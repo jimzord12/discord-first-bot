@@ -1,4 +1,5 @@
-import { ping } from './ping';
-import { repeat } from './repeat';
+import { ask } from "./ask";
+import { ping } from "./ping";
+import { repeat } from "./repeat";
 
-export { ping, repeat };
+export { ask, ping, repeat };

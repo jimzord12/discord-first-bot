@@ -1,12 +1,7 @@
-import { DiscordClientWrapper } from "@client/index.ts";
-import {
-	doThisIfItTakesMoreThanAsync,
-	slowOperation,
-	wait,
-} from "@utils/testing.ts";
 import { Client, Events, GatewayIntentBits, MessageFlags } from "discord.js";
+import { DiscordClientWrapper } from "@/client/index.ts";
+import { handleCommandError } from "@/errors/handlers.ts";
 import { commandsRouter } from "./commands/router.ts";
-import { handleCommandError } from "./errors/handlers.ts";
 import { logger } from "./logger.ts";
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
@@ -34,15 +29,21 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
 	const execution = await lookup.value.execute(interaction); // Asume we take user's input, e.g, prompt for AI Agent
 
-	const longRequest = wait(5000);
-
 	if (execution.isErr()) {
 		handleCommandError(commandName, execution.error);
 
-		if (!interaction.deferred && !interaction.replied)
+		if (!interaction.deferred && !interaction.replied) {
 			await interaction.reply({
 				content: "Something went wrong while trying to execute the command.",
-				flags: MessageFlags.Ephemeral,
+				flags: MessageFlags.Ephemeral as const,
 			});
+			return;
+		}
+
+		if (interaction.deferred && !interaction.replied) {
+			await interaction.editReply(
+				"Something went wrong while trying to execute the command.",
+			);
+		}
 	}
 });

@@ -17,5 +17,5 @@ export const commandsRouter = (
 	const command = commandsMap.get(name);
 
 	if (command) return ok(command);
-	return err(new AppError("command not found", "INVALID_INPUT"));
+	return err(new AppError(`command not found: ${name}`, "INVALID_INPUT"));
 };

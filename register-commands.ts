@@ -1,7 +1,7 @@
-import { REST, Routes, type SlashCommandOptionsOnlyBuilder } from 'discord.js';
-import { config } from './config';
-import { logger } from './logger';
-import * as commands from './commands';
+import { REST, Routes, type SlashCommandOptionsOnlyBuilder } from "discord.js";
+import * as commands from "./commands";
+import { config } from "./config";
+import { logger } from "./logger";
 
 const restApi = new REST().setToken(config.token);
 
@@ -11,12 +11,17 @@ const restApi = new REST().setToken(config.token);
 //   body: ping.toJSON(),
 // });
 
-const commandData: SlashCommandOptionsOnlyBuilder[] = Object.values(commands).map(c => c.data);
+const commandData: SlashCommandOptionsOnlyBuilder[] = Object.values(
+	commands,
+).map((c) => c.data);
 
-await restApi.put(Routes.applicationGuildCommands(config.applicationId, config.guildId), {
-  body: commandData.map(c => c.toJSON()),
-});
+await restApi.put(
+	Routes.applicationGuildCommands(config.applicationId, config.guildId),
+	{
+		body: commandData.map((c) => c.toJSON()),
+	},
+);
 
 logger.info(
-  `Registered ${commandData.length} commands: ${commandData.map(c => `/${c.name}`).join(', ')}`
+	`Registered ${commandData.length} commands: ${commandData.map((c) => `/${c.name}`).join(", ")}`,
 );
