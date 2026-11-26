@@ -1,34 +1,21 @@
 import { logger } from "../logger";
 import { AppError } from "./errors";
 
-export const handleCommandError = (commandName: string, error: unknown) => {
-	if (error instanceof AppError) {
-		const { code } = error;
-		logger.error("Command failed", { commandName, code }, error.message);
-		return;
-	}
+/**
+ * Logs any thrown/returned error in one consistent shape.
+ * @param message What failed, e.g. "client login failed".
+ * @param context Extra fields to attach to the log entry, e.g. `{ commandName }`.
+ */
+export const handleAppError = (
+	message: string,
+	error: unknown,
+	context: Record<string, unknown> = {},
+) => {
+	const code = error instanceof AppError ? error.code : "UNEXPECTED_ERROR";
+	const errorMessage = error instanceof Error ? error.message : String(error);
 
-	if (error instanceof Error) {
-		logger.error("Command failed", {
-			commandName,
-			code: "UNEXPECTED_ERROR",
-			errorMessage: error.message,
-		});
-	}
+	logger.error(message, { ...context, code, errorMessage });
 };
 
-export const handleAppError = (message: string, error: unknown) => {
-	if (error instanceof AppError) {
-		const { code } = error;
-		logger.error("Command failed", { message, code }, error.message);
-		return;
-	}
-
-	if (error instanceof Error) {
-		logger.error("Command failed", {
-			message,
-			code: "UNEXPECTED_ERROR",
-			errorMessage: error.message,
-		});
-	}
-};
+export const handleCommandError = (commandName: string, error: unknown) =>
+	handleAppError("Command failed", error, { commandName });
